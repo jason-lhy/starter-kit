@@ -1,31 +1,33 @@
 import { expect, OWNER, test } from './app'
 
-test('a private space is there for its members only, and gone once they are removed', async ({ app }) => {
+const ANA = 'ana@example.com'
+
+test('A private space does not exist for somebody who is not in it', async ({ app }) => {
   const owner = await app.signIn(OWNER)
-  const ana = await app.join(owner, 'ana@example.com')
-  await owner.getByRole('button', { name: 'New space' }).click()
-  await owner.getByLabel('Name').fill('Salaries')
-  await owner.getByRole('button', { name: 'Create space' }).click()
-  await expect(owner.getByRole('heading', { name: 'Salaries' })).toBeVisible()
+  const ana = await app.join(owner, ANA)
+  await app.createPrivateSpace(owner, 'Salaries')
   await ana.reload()
   await expect(ana.getByRole('link', { name: 'General' })).toBeVisible()
   await expect(ana.getByRole('link', { name: 'Salaries' })).toBeHidden()
-
-  await owner.getByRole('link', { name: 'Settings' }).click()
-  await owner.getByRole('button', { name: 'Add member' }).click()
-  await owner.getByLabel('Role').selectOption({ label: 'Viewer: only reads' })
-  await owner.getByRole('button', { name: 'Add', exact: true }).click()
-  await expect(owner.getByRole('list', { name: 'Members' })).toContainText('ana@example.com')
-  await ana.reload()
-  await ana.getByRole('link', { name: 'Salaries' }).click()
-  await expect(ana.getByRole('heading', { name: 'Salaries' })).toBeVisible()
-  await ana.getByRole('link', { name: 'Settings' }).click()
-  await expect(ana.getByText('Viewer')).toBeVisible()
-  await expect(ana.getByRole('button', { name: 'Add member' })).toBeHidden()
-
-  await owner.getByRole('button', { name: 'Change Ana' }).click()
-  await owner.getByRole('menuitem', { name: 'Remove from this space' }).click()
-  await expect(owner.getByRole('list', { name: 'Members' })).not.toContainText('ana@example.com')
-  await ana.reload()
+  await ana.goto(owner.url())
   await expect(ana.getByText('This page does not exist, or you cannot see it')).toBeVisible()
+})
+
+test('A viewer sees the space and its members, and cannot change them', async ({ app }) => {
+  const { viewer } = await app.openPrivateSpaceWithViewer(ANA)
+  await viewer.reload()
+  await viewer.getByRole('link', { name: 'Salaries' }).click()
+  await expect(viewer.getByRole('heading', { name: 'Salaries' })).toBeVisible()
+  await viewer.getByRole('link', { name: 'Settings' }).click()
+  await expect(viewer.getByText('Viewer')).toBeVisible()
+  await expect(viewer.getByRole('button', { name: 'Add member' })).toBeHidden()
+})
+
+test('Somebody who is removed from a private space cannot open it any more', async ({ app }) => {
+  const { owner, viewer } = await app.openPrivateSpaceWithViewer(ANA)
+  await viewer.goto(owner.url())
+  await expect(viewer.getByRole('heading', { name: 'Salaries' })).toBeVisible()
+  await app.removeMember(owner, ANA)
+  await viewer.reload()
+  await expect(viewer.getByText('This page does not exist, or you cannot see it')).toBeVisible()
 })

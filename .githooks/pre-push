@@ -3,10 +3,14 @@ set -eu
 nothing=0000000000000000000000000000000000000000
 head=$(git rev-parse HEAD)
 sends_something=false
-while read -r _ sent _ _; do
+while read -r _ sent target known; do
   [ "$sent" = "$nothing" ] && continue
   if [ "$sent" != "$head" ]; then
     echo "NOT SENT: only the version you are working on can be checked. Switch to the branch you want to send."
+    exit 1
+  fi
+  if [ "$target" = refs/heads/main ] && [ "$known" != "$nothing" ]; then
+    echo "NOT SENT: main changes only when the owner merges a pull request. Use: make pull-request"
     exit 1
   fi
   sends_something=true

@@ -113,6 +113,7 @@ export function disconnectExample(root) {
     )
   }
   edit(root, MENU.file, (text) => text.replace(MENU.entry, ''))
+  edit(root, '.claude/skills/verify/features/README.md', (text) => text.replace(/^- .*\(\.\/notes\.md\).*\n/m, ''))
 }
 
 export function hasExample(root) {

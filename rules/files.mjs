@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename } from 'node:path'
+import { browserTestOf, featuresIn, planProblems, unprovenPromises } from './plans.mjs'
 import { git, lineOf } from './project.mjs'
 
 const VAGUE_FILE =
@@ -15,15 +15,8 @@ const SECRETS = [
   /\bxox[abprs]-[\w-]{20,}/,
   /\bAIza[\w-]{35}\b/,
 ]
-const PLAN_HEADINGS = [
-  'What you will see',
-  'Who can see it',
-  'What is stored',
-  'What cannot be undone',
-  'What we leave out',
-  'How we will know it works',
-]
-const FEATURES_OF_THE_KIT = new Set(['people', 'spaces'])
+const MAP = '.claude/skills/verify/features'
+const MAP_HEADINGS = ['Sub-features', 'How to get to it (user POV)', 'Driving it with Playwright', 'Gotchas']
 const HOOK = '.claude/hooks/pstack.mjs'
 
 function checkNames({ files }) {
@@ -72,31 +65,36 @@ function checkBrowserTests({ files, read }) {
     })
 }
 
-export function planProblems(root, read, feature) {
-  const plan = `docs/plans/${feature}.md`
-  if (!existsSync(join(root, plan))) return [`${plan}:1: write the plan with the owner before building "${feature}"`]
-  const text = read(plan)
-  return PLAN_HEADINGS.filter((heading) => {
-    const [, content = ''] = text.split(new RegExp(`^## ${heading}\\s*$`, 'm'))
-    return !content.split(/^## /m)[0].trim()
-  }).map((heading) => `${plan}:1: "${heading}" is missing or empty`)
+function mapProblems({ files, read }, feature) {
+  const page = `${MAP}/${feature}.md`
+  if (!files.includes(page)) {
+    return [`${page}:1: missing. When the feature is done, write its page as the skill \`verify\` says`]
+  }
+  const lines = read(page).split('\n')
+  const missing = MAP_HEADINGS.filter((heading) => !lines.includes(`## ${heading}`)).map(
+    (heading) => `${page}:1: "## ${heading}" is missing`,
+  )
+  const isListed = files.includes(`${MAP}/README.md`) && read(`${MAP}/README.md`).includes(`(./${feature}.md)`)
+  return isListed ? missing : [...missing, `${MAP}/README.md:1: add a line with a link to ./${feature}.md`]
 }
 
-function featuresIn(files) {
-  return [...new Set(files.map((name) => /^web\/src\/features\/([^/.]+)\//.exec(name)?.[1]).filter(Boolean))]
-}
-
-function checkFeatures({ root, files, read }) {
+function checkFeatures(project) {
+  const { root, files, read } = project
   return featuresIn(files).flatMap((feature) => {
     const needed = [
       [`web/src/features/${feature}/index.ts`, 'says what the app may use from the feature'],
-      [`web/e2e/${feature}.spec.ts`, 'does in a browser what a person does'],
+      [browserTestOf(feature), 'does in a browser what a person does'],
       [`internal/adapter/http/${feature}_test.go`, 'proves who may do what'],
     ]
     const missing = needed
       .filter(([name]) => !files.includes(name))
       .map(([name, purpose]) => `${name}:1: missing. It ${purpose}`)
-    return FEATURES_OF_THE_KIT.has(feature) ? missing : [...missing, ...planProblems(root, read, feature)]
+    return [
+      ...missing,
+      ...planProblems(root, read, feature),
+      ...unprovenPromises(project, feature),
+      ...mapProblems(project, feature),
+    ]
   })
 }
 

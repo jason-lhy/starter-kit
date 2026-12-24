@@ -6,6 +6,7 @@
 node_modules/
 /web/dist/*
 !/web/dist/.gitkeep
-/e2e/results/
+/web/e2e/results/
+/proof/
 .claude/settings.local.json
 .DS_Store

@@ -9,6 +9,7 @@ import { whyCorrectIsDue } from './correct-due.mjs'
 import { checkFiles } from './files.mjs'
 import { decisionsForOwner } from './owner.mjs'
 import { findBase, git, readProject } from './project.mjs'
+import { featuresToProve, proofOf } from './proof.mjs'
 import { checkWeb, checkWebFile } from './web.mjs'
 
 const folders = []
@@ -136,13 +137,18 @@ describe('comments are refused', () => {
 
 const MIGRATION = 'internal/adapter/sqlite/migrations/0001_orders.sql'
 const PLAN = `## What you will see\na\n## Who can see it\nb\n## What is stored\nc
-## What cannot be undone\nd\n## What we leave out\ne\n## How we will know it works\nf\n`
+## What cannot be undone\nd\n## What we leave out\ne\n## How we will know it works\n- Ana pays an order.\n- Ana's order is gone\n`
+const SPEC = `test('Ana pays an order', b)\ntest("Ana's order is gone", d)\n`
+const MAP_PAGE = `# Orders\n\n## Sub-features\n\n## How to get to it (user POV)\n
+## Driving it with Playwright\n\n## Gotchas\n`
 const GOOD_FILES = {
   'rules/tables.txt': 'orders space\n',
   'docs/words.md': '| order | `orders` | What a customer wants. |\n',
   'docs/plans/orders.md': PLAN,
+  '.claude/skills/verify/features/README.md': '- [Orders](./orders.md)\n',
+  '.claude/skills/verify/features/orders.md': MAP_PAGE,
   'web/src/features/orders/index.ts': '',
-  'web/e2e/orders.spec.ts': "test('a', b)\ntest('c', d)\n",
+  'web/e2e/orders.spec.ts': SPEC,
   'internal/adapter/http/orders_test.go': 'func TestOrders(',
   [MIGRATION]: 'CREATE TABLE orders (id);\n',
 }
@@ -162,6 +168,22 @@ describe('files', () => {
       { 'docs/plans/orders.md': PLAN.replace('\nb', '\n') },
       '"Who can see it" is missing or empty',
     ],
+    'a plan without a list of promises': [
+      { 'docs/plans/orders.md': PLAN.replace("- Ana pays an order.\n- Ana's order is gone", 'It works.') },
+      'write each promise as a line of its own',
+    ],
+    'a promise without a test': [
+      { 'web/e2e/orders.spec.ts': SPEC.replace('pays', 'sees') },
+      'nothing proves "Ana pays an order"',
+    ],
+    'a page of the map with a missing part': [
+      { '.claude/skills/verify/features/orders.md': MAP_PAGE.replace('## Gotchas', '') },
+      '"## Gotchas" is missing',
+    ],
+    'a page that the map does not list': [
+      { '.claude/skills/verify/features/README.md': '' },
+      'add a line with a link to ./orders.md',
+    ],
     'a table without a word': [{ 'rules/tables.txt': 'orders space\nbills space\n' }, 'add a line for `bills`'],
     'a changed migration': [
       { [MIGRATION]: 'CREATE TABLE orders (id, name);\n' },
@@ -178,7 +200,13 @@ describe('files', () => {
     })
   }
 
-  for (const missing of ['docs/plans/orders.md', 'web/e2e/orders.spec.ts', 'internal/adapter/http/orders_test.go']) {
+  const needed = [
+    'docs/plans/orders.md',
+    'web/e2e/orders.spec.ts',
+    'internal/adapter/http/orders_test.go',
+    '.claude/skills/verify/features/orders.md',
+  ]
+  for (const missing of needed) {
     test(`a feature without ${missing} is refused`, () => {
       const { [missing]: _, ...files } = GOOD_FILES
       assertFound(checkFiles(readProject(newProject(files)), null), missing)
@@ -195,11 +223,18 @@ describe('the owner is asked', () => {
   const questions = {
     'about a changed rule': [{ 'rules/tables.txt': 'orders people\n' }, 'The rules that protect this app change'],
     'about new code from outside': [{ 'go.mod': 'module app\n' }, 'The app uses other code from outside'],
+    'about a new web package': [
+      { 'web/package.json': '{ "dependencies": { "a": "1.0.0" } }' },
+      'The app uses other code from outside',
+    ],
     'about deleted data': [
       { 'internal/adapter/sqlite/migrations/0002_a.sql': 'DROP TABLE orders;' },
       'DATA IS DELETED',
     ],
-    'about fewer tests': [{ 'web/e2e/orders.spec.ts': "test('a', b)\n" }, 'There are 1 fewer tests than before'],
+    'about fewer tests': [
+      { 'web/e2e/orders.spec.ts': "test('Ana pays an order', b)\n" },
+      'There are 1 fewer tests than before',
+    ],
     'about the look': [{ 'web/e2e/pictures/linux/a.png': 'x' }, 'The look of the app changes'],
   }
   for (const [name, [files, expected]] of Object.entries(questions)) {
@@ -212,20 +247,57 @@ describe('the owner is asked', () => {
     })
   }
 
-  test('not about ordinary work, and again when an approved file changes', () => {
+  test('not about ordinary work', () => {
     const root = newProject(GOOD_FILES)
     commit(root)
     write(root, {
       'web/src/a.ts': 'x',
+      'web/package.json': '{ "scripts": { "a": "b" } }',
       'internal/adapter/sqlite/migrations/0002_a.sql':
         '-- +goose Up\nCREATE TABLE a (b REFERENCES c ON DELETE CASCADE);\n-- +goose Down\nDROP TABLE a;',
     })
-    const [first, ...others] = decisionsForOwner(root, findBase(root))
-    assert.equal(first.what, 'What the app stores changes')
-    assert.deepEqual(others, [])
-    write(root, { 'internal/adapter/sqlite/migrations/0002_a.sql': '-- +goose Up\nB;' })
-    assert.notEqual(decisionsForOwner(root, findBase(root))[0].mark, first.mark)
+    const asked = decisionsForOwner(root, findBase(root)).map(({ what }) => what)
+    assert.deepEqual(asked, ['What the app stores changes'])
   })
+})
+
+describe('the proof of a feature', () => {
+  const recording = (root) => {
+    write(root, { 'proof/a.png': 'x', 'proof/a.webm': 'x' })
+    return [
+      { name: 'Ana', contentType: 'image/png', path: join(root, 'proof/a.png') },
+      { name: 'Ana', contentType: 'video/webm', path: join(root, 'proof/a.webm') },
+    ]
+  }
+  const reportOf = (title, ok, attachments) => ({
+    suites: [{ file: 'orders.spec.ts', specs: [{ title, ok, tests: [{ results: [{ attachments }] }] }] }],
+  })
+  const feature = { test: 'web/e2e/orders.spec.ts', promises: ['Ana pays an order'] }
+  const isProven = (report) => proofOf(feature, report)[0].isProven
+
+  test('is a passed test with a picture and a recording', () => {
+    const files = recording(newProject({}))
+    assert.equal(isProven(reportOf('Ana pays an order', true, files)), true)
+    assert.equal(isProven(reportOf('Ana pays an order', false, files)), false)
+    assert.equal(isProven(reportOf('Ana sees an order', true, files)), false)
+    assert.equal(isProven(reportOf('Ana pays an order', true, files.slice(0, 1))), false)
+    assert.equal(isProven(reportOf('Ana pays an order', true, files.slice(1))), false)
+  })
+
+  const changes = {
+    'internal/application/order_service.go': 1,
+    'internal/adapter/sqlite/migrations/0003_orders.sql': 1,
+    'web/src/features/orders/OrderPage.tsx': 1,
+    'docs/plans/orders.md': 1,
+    'internal/domain/space.go': 0,
+    'web/src/features/borders/BorderPage.tsx': 0,
+  }
+  for (const [name, recorded] of Object.entries(changes)) {
+    test(`is ${recorded ? '' : 'not '}recorded again after a change of ${name}`, () => {
+      const project = readProject(newProject(GOOD_FILES))
+      assert.equal(featuresToProve(project, [name]).length, recorded)
+    })
+  }
 })
 
 describe('/correct is due', () => {

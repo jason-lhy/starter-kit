@@ -1,6 +1,7 @@
 node_modules
 web/dist
 web/e2e/results
+proof
 web/package-lock.json
 scripts/feature-template
 bin

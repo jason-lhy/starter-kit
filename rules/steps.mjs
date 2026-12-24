@@ -59,6 +59,10 @@ export const HEAVY_STEPS = [
     title: 'People can use the app in a browser',
     command: 'npm --prefix web run --silent browser',
   },
+  {
+    title: 'What a changed feature promises is recorded',
+    command: 'node rules/record-proof.mjs',
+  },
 ]
 
 export const QUICK_STEPS_AT_ONCE = Math.max(1, Math.min(4, Math.floor(cpus().length / 2)))

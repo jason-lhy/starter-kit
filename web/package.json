@@ -15,6 +15,7 @@
     "unused": "knip",
     "copies": "jscpd --min-tokens 80 --exit-code 1 --reporters console --ignore '**/*_test.go,**/*.test.mjs,**/node_modules/**' ../internal ../cmd ../rules src build e2e",
     "browser": "playwright test",
+    "proof": "playwright test -c proof.config.ts",
     "pictures": "playwright test look --update-snapshots=changed"
   },
   "dependencies": {

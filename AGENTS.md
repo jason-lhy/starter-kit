@@ -15,7 +15,7 @@ Stop and ask, in plain words, with your recommendation:
 5. A change to `rules/`, `.claude/`, `.githooks/`, `Makefile`, `AGENTS.md`, or to the approved pictures of the look.
 6. Every merge, push to `main` and deployment.
 
-The owner says yes with `make approve`, in their own terminal. Never do it for them.
+Before you build, the owner says yes in the chat. To the result they say yes by pressing Merge in the pull request, and only there. Never merge, and never push to `main`. Never ask the owner to use a terminal or git: you do both.
 
 ## Do
 
@@ -31,6 +31,9 @@ The owner says yes with `make approve`, in their own terminal. Never do it for t
 - Change the look in `web/src/ds/theme.stylex.ts`, never in one page.
 - Use the word of `docs/words.md` for a thing, in code and on the screen.
 - Test what a person does and sees. Show that the test fails without your change.
+- Prove each promise of a plan with a browser test of exactly that name. `make ship` records it. Look at the pictures in `proof/index.html` yourself.
+- Send a change with `make pull-request TITLE="..."`, on GitHub and on GitLab. It attaches the pictures and recordings, and replaces them after each change. You may add to the description outside the part "Proof".
+- When a feature is done, write its page in `.claude/skills/verify/features`, as the skill `verify` says.
 - Write the reason for a choice into `docs/decisions.md`, one plain sentence. Keep `docs/app-map.md` true.
 - When the owner corrects you, add a line to `docs/corrections.md`.
 
@@ -44,6 +47,8 @@ The owner says yes with `make approve`, in their own terminal. Never do it for t
 - No error text, cookie or password in an answer or a log line.
 - No rights for single fields or rows. Use spaces and roles.
 - No package because it is quicker.
+- No pull request by hand, and no picture of the real app in one: it shows real people.
+- No proof written by hand. Words like "I tested it" prove nothing.
 - No skipped, deleted or weaker test. No change to a rule to make a check pass: say why the rule is wrong and stop.
 - No unused code, no `TODO`, no file called `utils` or `helpers`.
 - No second server on the same data.
@@ -69,7 +74,8 @@ The owner says yes with `make approve`, in their own terminal. Never do it for t
 | Merge or ship pull requests | Never |
 | `/deslop`, `control-ui`, `control-cli` | `make ship` and the skill `verify` |
 | Delegate code, compare several designs | Only for independent parts. The owner pays for each agent |
+| `/create-verification-skill` | Done: the skill `verify`. A new feature adds only its page |
 | `/setup-pstack`, formal verification | Do not run them |
 | `/correct` allows exceptions with a date | No exceptions. It may add or tighten a rule |
 
-`make new-feature` says when `/correct` is due. Then read `skills/correct/SKILL.md` of pstack, look at `docs/corrections.md` and reverted changes, add a rule with a planted mistake for whatever went wrong twice, and set `readUpTo` in `rules/corrections.json` to the last commit you read. Repairs never wait for it.
+`make new-feature` says when `/correct` is due. Then read `skills/correct/SKILL.md` of pstack, look at `docs/corrections.md` and reverted changes, add a rule with a planted mistake for whatever went wrong twice, bring the map of the skill `verify` up to date, and set `readUpTo` in `rules/corrections.json` to the last commit you read. Repairs never wait for it.
