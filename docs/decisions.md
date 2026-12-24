@@ -19,6 +19,7 @@
 - **The owner says yes with the Merge button.** The first version asked in a terminal. Somebody who does not write code will not do that. The checks still decide what may be sent, and only the owner decides what gets into `main`.
 - **The agent interviews before it plans, with at most three questions at a time.** With "one question at a time" it asked one or two in our trials and then planned, and most of those plans let people delete what the owner must keep.
 - **No check whether the owner was asked.** It could only see that a heading is filled in, and an agent can fill it in without asking.
+- **A prototype lives in `web/prototype`, which git ignores.** `make dev` shows it there with the real components, without a second server. A real page that imports from it would bring it into the app, so `make ship` refuses while the folder is there.
 - **The computer makes the proof, not the agent.** An agent can write "tested" without testing. A promise, the test with its name and a recording cannot drift apart unnoticed.
 - **Recordings are not committed.** They are large, and `make proof` makes them again. A pull request has them attached, where GitHub or GitLab keeps them.
 - **Own icons.** They are simple shapes in `web/src/ds/Icon.tsx`, so there is no package for them.

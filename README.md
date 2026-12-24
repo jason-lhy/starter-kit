@@ -29,9 +29,9 @@ It asks for the name and the colour of your app and shows it to you. Then say wh
 
 > My team should write down repair jobs, who works on each, and when it is ready.
 
-The agent asks you what it cannot know, at most three questions at a time, each with an answer it recommends. "Yes" takes its answers, and "enough, decide the rest" ends the questions. It tells you what it understood. After your yes it writes a plan in plain words. Read it, change what is wrong, say yes.
+The agent asks you what it cannot know, at most three questions at a time, each with an answer it recommends. "Yes" takes its answers, and "enough, decide the rest" ends the questions. It tells you what it understood and waits for your yes. For a new page it then asks whether you want to see first how it could look: two versions to click through, with nothing real in them. Then it writes a plan in plain words. Read it, change what is wrong, say yes.
 
-You can also ask for the questions yourself: "grill me".
+You can also ask for both yourself: "grill me", or "show me first how it would look".
 
 ## Every change
 

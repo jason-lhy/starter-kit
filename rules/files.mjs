@@ -1,4 +1,5 @@
-import { basename } from 'node:path'
+import { existsSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { browserTestOf, featuresIn, planProblems, unprovenPromises } from './plans.mjs'
 import { git, lineOf } from './project.mjs'
 
@@ -18,6 +19,7 @@ const SECRETS = [
 const MAP = '.claude/skills/verify/features'
 const MAP_HEADINGS = ['Sub-features', 'How to get to it (user POV)', 'Driving it with Playwright', 'Gotchas']
 const HOOK = '.claude/hooks/pstack.mjs'
+const PROTOTYPE = 'web/prototype'
 
 function checkNames({ files }) {
   return files
@@ -142,6 +144,12 @@ function checkPstack({ files, read }) {
   return isOn ? [] : ['.claude/settings.json:1: pstack must stay on, with its three hooks']
 }
 
+function checkPrototype({ root }) {
+  return existsSync(join(root, PROTOTYPE))
+    ? [`${PROTOTYPE}:1: only a look for the owner. Write their choice into the plan, then delete this folder`]
+    : []
+}
+
 export function checkFiles(project, base) {
   return [
     ...checkNames(project),
@@ -152,5 +160,6 @@ export function checkFiles(project, base) {
     ...checkWords(project),
     ...checkMigrations(project, base),
     ...checkPstack(project),
+    ...checkPrototype(project),
   ]
 }

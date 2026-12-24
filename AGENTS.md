@@ -72,6 +72,7 @@ Before you build, the owner says yes in the chat. To the result they say yes by 
 |---|---|
 | Never block on the human | The list above always waits for the owner |
 | Merge or ship pull requests | Never |
+| `playbooks/prototype.md` for a page | With the skill `prototype` |
 | `/deslop`, `control-ui`, `control-cli` | `make ship` and the skill `verify` |
 | Delegate code, compare several designs | Only for independent parts. The owner pays for each agent |
 | `/create-verification-skill` | Done: the skill `verify`. A new feature adds only its page |

@@ -33,6 +33,6 @@ You are done when you could write every part of the plan without a guess about t
 
 Then say back in a short list what you understood, with the points above in the words of the owner. List separately what you assumed because nobody told you. Ask whether that is right, and wait for the yes. If they correct something, say back what changed and ask again.
 
-This yes says that you understood them. It is not a yes to the plan, even with "go ahead" or "build it", because they have not seen the plan yet. Write it as the skill `architect-companion` says, show it, and wait for its own yes.
+This yes says that you understood them. It is not a yes to the plan, even with "go ahead" or "build it", because they have not seen the plan yet. The skill `prototype` says whether to offer them a look first. Then write the plan as the skill `architect-companion` says, show it, and wait for its own yes.
 
 Based on [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) by Matt Pocock, MIT licence, see [LICENSE](LICENSE).
