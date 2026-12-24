@@ -22,5 +22,6 @@
 - **The computer makes the proof, not the agent.** An agent can write "tested" without testing. A promise, the test with its name and a recording cannot drift apart unnoticed.
 - **Recordings are not committed.** They are large, and `make proof` makes them again. A pull request has them attached, where GitHub or GitLab keeps them.
 - **Own icons.** They are simple shapes in `web/src/ds/Icon.tsx`, so there is no package for them.
+- **`make dev` treats the styles like the finished app.** It loads them in another order and left out a step for older browsers, so surfaces were see-through and buttons had black text. A test compares the colours of both.
 - **pstack is not pinned to a version.** A pinned marketplace cannot be added on a computer that has it already.
 - **No CI, by the owner's choice.** `make ship` and the hook before a push are the only gate.
