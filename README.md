@@ -29,7 +29,9 @@ It asks for the name and the colour of your app and shows it to you. Then say wh
 
 > My team should write down repair jobs, who works on each, and when it is ready.
 
-The agent writes a plan in plain words first. Read it, change what is wrong, say yes.
+The agent asks you what it cannot know, at most three questions at a time, each with an answer it recommends. "Yes" takes its answers, and "enough, decide the rest" ends the questions. It tells you what it understood. After your yes it writes a plan in plain words. Read it, change what is wrong, say yes.
+
+You can also ask for the questions yourself: "grill me".
 
 ## Every change
 
@@ -50,4 +52,4 @@ See [docs/setup.md](docs/setup.md): Google sign-in, domain, backups, restore.
 - The rule about reading poteto mode works in Claude Code. Other agents only find it in `AGENTS.md`.
 - One server, one database file. That is enough for a team, not for a million visitors.
 
-MIT licence. The font is Plus Jakarta Sans, SIL Open Font License 1.1.
+MIT licence. The font is Plus Jakarta Sans, SIL Open Font License 1.1. The interview is based on [grilling](https://github.com/mattpocock/skills) by Matt Pocock, MIT licence.

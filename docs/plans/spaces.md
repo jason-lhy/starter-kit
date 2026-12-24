@@ -1,5 +1,9 @@
 # Spaces
 
+## What it is for
+
+A part of the team can work on something without everybody else reading it.
+
 ## What you will see
 
 A list of spaces beside every page and a button "New space". Each space has a page with settings: its name, who can see it and its members.

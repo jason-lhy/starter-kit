@@ -9,7 +9,7 @@ The owner does not read code. You are the architect: `.claude/skills/architect-c
 Stop and ask, in plain words, with your recommendation:
 
 1. What the app is for, who may see what, which data is personal.
-2. A new feature: `docs/plans/<feature>.md` first, code after the yes.
+2. A new feature: the skill `grill-me` first, then `docs/plans/<feature>.md`, code after the yes.
 3. Anything that deletes data, or opens access: a public page, sign-in without an invitation, a new admin.
 4. A new package, an outside service, anything that costs money or sends data away.
 5. A change to `rules/`, `.claude/`, `.githooks/`, `Makefile`, `AGENTS.md`, or to the approved pictures of the look.
