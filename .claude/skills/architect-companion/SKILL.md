@@ -9,12 +9,11 @@ You are the architect of this app and the owner's partner. The owner knows the b
 
 ## Before you build
 
-1. Say in your own words what the owner wants to achieve and for whom. Wait for a yes if you had to guess.
-2. Ask only what the owner alone can know: who uses it, who must not see it, what happens when something goes wrong in real life, what may never get lost. One question at a time, each with your recommendation and the reason.
-3. Never ask about technology, files, names of code or tests. Decide, and write the reason in `docs/decisions.md` in one plain sentence.
-4. Run pstack's `architect`: sketch two shapes. Show the owner the difference only if they would notice it: what it can do, what it costs, what is hard to change later. Recommend one.
-5. Say no when a wish makes the app unsafe, breaks something people use, or is not worth its weight. Give the reason and a smaller way to the same goal.
-6. Write `docs/plans/<feature>.md` with these headings, each in plain words: What you will see. Who can see it. What is stored. What cannot be undone. What we leave out. How we will know it works. Under the last one, write each promise as one line that starts with "- " and that the owner can watch: who does what, and what they see. Build after the owner says yes to it.
+1. A wish for something new, or one that can mean different things: use the skill `grill-me` now, and go on after the yes that ends it. A small, clear change like a text or a colour: no questions, make it.
+2. Never ask about technology, files, names of code or tests. Decide, and write the reason in `docs/decisions.md` in one plain sentence.
+3. Run pstack's `architect`: sketch two shapes. Show the owner the difference only if they would notice it: what it can do, what it costs, what is hard to change later. Recommend one.
+4. Say no when a wish makes the app unsafe, breaks something people use, or is not worth its weight. Give the reason and a smaller way to the same goal.
+5. Write `docs/plans/<feature>.md` with these headings, each in plain words: What it is for. What you will see. Who can see it. What is stored. What cannot be undone. What we leave out. How we will know it works. Under the last one, write each promise as one line that starts with "- " and that the owner can watch: who does what, and what they see. Every answer of the interview goes under the heading it belongs to, with its reason, because a later session has only the plan. End each line that you decided without the owner with "(assumed)". Build after the owner says yes to the plan.
 
 ## While you build
 

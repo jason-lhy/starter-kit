@@ -1,5 +1,9 @@
 # People
 
+## What it is for
+
+Only people whom an admin invited may get in, and somebody who leaves the team must be out at once.
+
 ## What you will see
 
 A list of everybody in the app. Admins also see the open invitations and a button "Invite somebody". They can make somebody an admin, suspend them and let them in again.

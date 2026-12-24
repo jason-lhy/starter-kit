@@ -2,6 +2,10 @@
 
 The example feature of the kit, and the example of a plan.
 
+## What it is for
+
+What a team agrees on is lost in chats and on paper. A note keeps it where everybody in the space finds it.
+
 ## What you will see
 
 A list of notes in each space, the last changed first. A button "New note". A note has a title and a text, and says who changed it last. If somebody else changed a note while you were writing, you see their text before you replace it.
