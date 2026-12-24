@@ -1,0 +1,38 @@
+name: app
+
+services:
+  app:
+    build: ..
+    restart: unless-stopped
+    environment:
+      APP_BASE_URL: https://${APP_DOMAIN:?Write APP_DOMAIN into deploy/.env}
+      APP_DATA_DIR: ${APP_DATA_DIR:-/data}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Write GOOGLE_CLIENT_ID into deploy/.env}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Write GOOGLE_CLIENT_SECRET into deploy/.env}
+    volumes:
+      - data:/data
+      - backups:/backups
+    logging:
+      options:
+        max-size: 10m
+        max-file: '5'
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+
+volumes:
+  data:
+  backups:
+  certificates:

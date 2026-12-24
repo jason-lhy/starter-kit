@@ -1,0 +1,21 @@
+# Decisions and their reasons
+
+- **One program, one database file.** Nothing else has to run, be paid for or be repaired. A second server on the same file is refused.
+- **One connection to the database.** Changes wait for each other, so two of them can never see half of the other. Code inside `Store.Read` or `Store.Write` uses only its argument, or it would wait for itself.
+- **Access is checked in the same transaction as the write.** Somebody who was removed a moment ago cannot finish a change.
+- **A private space answers 404, not 403.** "Forbidden" would tell that it exists.
+- **401 only when the session is known to be over.** A server that has trouble answers 500, or everybody would be signed out by it.
+- **The database keeps a hash of the session token.** Whoever reads a backup cannot sign in with it.
+- **An invitation carries no secret.** The Google account with that email address is the proof. Email addresses are plain ASCII, so that a look-alike letter cannot pass for another one.
+- **The open invitations of an admin end when they stop being admin.**
+- **No limit on sign-in attempts.** Google checks the password. An attempt here is one row that is deleted after 10 minutes.
+- **Each request names the person the tab was loaded for.** If somebody else signs in in the same browser, an old tab cannot write in their name.
+- **No live updates.** A page loads again after each change and when it comes back to the front. That is enough for a small team and saves the hardest part of the code.
+- **Unsaved text is lost when the tab is closed.** Keeping it safely needs a lot of code. A failed save keeps it in the form.
+- **A stop waits up to 7 seconds for running requests.** Docker ends a program after 10.
+- **The health check waits 2 seconds for the database, and Docker 3 for the health check.** So the reason is in the answer and not "timeout".
+- **White text on solid buttons, in light and dark.** The brand colour must be dark enough for it, and the build refuses one that is not.
+- **The pictures of the look are compared strictly.** With the usual tolerance of the tool, a new brand colour passed without being noticed.
+- **Own icons.** They are simple shapes in `web/src/ds/Icon.tsx`, so there is no package for them.
+- **pstack is not pinned to a version.** A pinned marketplace cannot be added on a computer that has it already.
+- **No CI, by the owner's choice.** `make ship` and the hook before a push are the only gate.

@@ -1,0 +1,9 @@
+node_modules
+web/dist
+web/e2e/results
+web/package-lock.json
+scripts/feature-template
+bin
+data
+backups
+*.md

@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+nothing=0000000000000000000000000000000000000000
+head=$(git rev-parse HEAD)
+sends_something=false
+while read -r _ sent _ _; do
+  [ "$sent" = "$nothing" ] && continue
+  if [ "$sent" != "$head" ]; then
+    echo "NOT SENT: only the version you are working on can be checked. Switch to the branch you want to send."
+    exit 1
+  fi
+  sends_something=true
+done
+[ "$sends_something" = false ] && exit 0
+if [ -n "$(git status --porcelain)" ]; then
+  echo "NOT SENT: some changes are not committed, so the checks would look at something else than what is sent."
+  exit 1
+fi
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
+exec node rules/ship.mjs --unless-checked

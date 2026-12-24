@@ -1,0 +1,7 @@
+invitations people
+notes space
+people people
+sessions secret
+sign_in_attempts secret
+space_members people
+spaces people

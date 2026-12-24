@@ -1,0 +1,11 @@
+/bin/
+/data/
+/backups/
+/.env
+/deploy/.env
+node_modules/
+/web/dist/*
+!/web/dist/.gitkeep
+/e2e/results/
+.claude/settings.local.json
+.DS_Store

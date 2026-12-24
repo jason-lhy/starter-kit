@@ -1,0 +1,9 @@
+/
+/api/
+GET /api/health
+GET /auth/callback
+GET /auth/local
+GET /auth/local.css
+GET /auth/sign-in
+POST /api/sign-out
+POST /auth/local

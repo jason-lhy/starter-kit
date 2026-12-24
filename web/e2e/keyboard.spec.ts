@@ -1,0 +1,43 @@
+import { expect, test } from './app'
+
+test('a dialog keeps the focus, closes with Escape and gives the focus back', async ({ app }) => {
+  const page = await app.openPage()
+  await page.goto('/gallery')
+  const opener = page.getByRole('button', { name: 'Ask a question' })
+  await opener.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Delete the example?' })
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(dialog.locator(':focus')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(opener).toBeFocused()
+})
+
+test('a menu is used with the arrow keys', async ({ app }) => {
+  const page = await app.openPage()
+  await page.goto('/gallery')
+  const opener = page.getByRole('button', { name: 'Change Ben' })
+  await opener.press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'Choose this' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('menuitem', { name: 'Delete row' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toBeHidden()
+  await expect(opener).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'Choose this' })).toBeFocused()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('list', { name: 'Example people' })).not.toContainText('Ben')
+})
+
+test('on a phone the navigation opens with its button and closes after a choice', async ({ app }) => {
+  const page = await app.signIn('owner@example.com', { viewport: { width: 390, height: 844 }, hasTouch: true })
+  await expect(page.getByRole('link', { name: 'People' })).toBeHidden()
+  await page.getByRole('button', { name: 'Open navigation' }).tap()
+  await page.getByRole('link', { name: 'People' }).tap()
+  await expect(page.getByRole('heading', { name: 'People', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'People' })).toBeHidden()
+})

@@ -1,0 +1,41 @@
+{
+  "name": "app-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "types": "tsc --noEmit",
+    "format": "prettier --write --ignore-path ../.prettierignore ..",
+    "format:check": "prettier --check --ignore-path ../.prettierignore ..",
+    "test": "node --test 'tests/*.test.ts'",
+    "unused": "knip",
+    "copies": "jscpd --min-tokens 80 --exit-code 1 --reporters console --ignore '**/*_test.go,**/*.test.mjs,**/node_modules/**' ../internal ../cmd ../rules src build e2e",
+    "browser": "playwright test",
+    "pictures": "playwright test look --update-snapshots=changed"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@stylexjs/stylex": "0.19.2",
+    "@tanstack/react-query": "5.108.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@stylexjs/unplugin": "0.19.2",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "jscpd": "5.4.4",
+    "knip": "6.58.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.5"
+  }
+}
