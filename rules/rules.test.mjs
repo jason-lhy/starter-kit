@@ -189,6 +189,10 @@ describe('files', () => {
       { [MIGRATION]: 'CREATE TABLE orders (id, name);\n' },
       'databases in use have run this file',
     ],
+    'a prototype that is still there, also when git ignores it': [
+      { '.gitignore': '/web/prototype/\n', 'web/prototype/index.html': '' },
+      'only a look for the owner',
+    ],
     'pstack switched off': [{ '.claude/settings.json': '{}' }, 'pstack must stay on'],
   }
   for (const [name, [files, expected]] of Object.entries(mistakes)) {
