@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { whyCorrectIsDue } from '../rules/correct-due.mjs'
-import { planProblems } from '../rules/files.mjs'
+import { planProblems } from '../rules/plans.mjs'
 import { connect, nextMigration, readTemplate, rename } from './wiring.mjs'
 
 const root = resolve(import.meta.dirname, '..')
@@ -35,4 +35,7 @@ for (const { name, text } of readTemplate(root)) {
 connect(root, feature)
 spawnSync('make', ['format'], { cwd: root, stdio: 'ignore' })
 console.log(`\n"${many}" works like Notes now. Next: change it step by step to what docs/plans/${many}.md says.`)
+console.log(
+  'One browser test for each promise of the plan, with its words as the name. The skill `verify` says the rest.',
+)
 console.log(`Add a line for \`${many}\` to docs/words.md.`)

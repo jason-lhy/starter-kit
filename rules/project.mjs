@@ -34,6 +34,17 @@ export function findBase(root) {
   return null
 }
 
+export function changedFiles(root, base) {
+  const changed = git(root, 'diff', '--name-only', '--no-renames', '-z', base).split('\0')
+  const added = git(root, 'ls-files', '--others', '--exclude-standard', '-z').split('\0')
+  return [...new Set([...changed, ...added])].filter(Boolean).sort()
+}
+
+export function savedVersion(root, base) {
+  const isSaved = git(root, 'status', '--porcelain').trim() === ''
+  return isSaved && base ? `${git(root, 'rev-parse', 'HEAD^{tree}').trim()} ${base}` : null
+}
+
 export function readAtBase(root, base, name) {
   try {
     return git(root, 'show', `${base}:${name}`)

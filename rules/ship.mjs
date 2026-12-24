@@ -4,8 +4,10 @@ import { resolve } from 'node:path'
 import { checkComments } from './comments.mjs'
 import { whyCorrectIsDue } from './correct-due.mjs'
 import { checkFiles } from './files.mjs'
-import { openDecisions } from './owner.mjs'
-import { findBase, git, readProject } from './project.mjs'
+import { decisionsForOwner } from './owner.mjs'
+import { featuresIn } from './plans.mjs'
+import { findBase, git, readProject, savedVersion } from './project.mjs'
+import { linkToProof } from './proof.mjs'
 import { HEAVY_STEPS, QUICK_STEPS, QUICK_STEPS_AT_ONCE } from './steps.mjs'
 import { checkWeb } from './web.mjs'
 
@@ -51,10 +53,6 @@ function readRules() {
       title: 'The code explains itself without comments',
       problems: checkComments(project),
     },
-    {
-      title: 'The owner said yes to what only the owner decides',
-      problems: openDecisions(root, base).map(describe),
-    },
   ]
   const isDue = addsFeature() && whyCorrectIsDue(root)
   return [
@@ -66,16 +64,10 @@ function readRules() {
   ]
 }
 
-function describe({ what, files }) {
-  return `${what}:\n${files.map((name) => `  ${name}`).join('\n')}\nThe owner runs: make approve`
-}
-
 function addsFeature() {
   if (!base) return false
-  const features = (names) =>
-    new Set(names.map((name) => /^web\/src\/features\/([^/.]+)\//.exec(name)?.[1]).filter(Boolean))
-  const before = features(git(root, 'ls-tree', '-r', '--name-only', base).split('\n'))
-  return [...features(readProject(root).files)].some((feature) => !before.has(feature))
+  const before = featuresIn(git(root, 'ls-tree', '-r', '--name-only', base).split('\n'))
+  return featuresIn(readProject(root).files).some((feature) => !before.includes(feature))
 }
 
 async function runSteps(steps, atOnce) {
@@ -93,13 +85,8 @@ function show(result) {
   return result
 }
 
-function versionThatIsChecked() {
-  const isSaved = git(root, 'status', '--porcelain').trim() === ''
-  return isSaved && base ? `${git(root, 'rev-parse', 'HEAD^{tree}').trim()} ${base}` : null
-}
-
 const markFile = resolve(root, git(root, 'rev-parse', '--git-dir').trim(), 'safe-to-ship')
-const version = versionThatIsChecked()
+const version = savedVersion(root, base)
 if (process.argv.includes('--unless-checked') && version && existsSync(markFile)) {
   if (readFileSync(markFile, 'utf8') === version) {
     console.log('SAFE TO SHIP (checked before)')
@@ -119,9 +106,14 @@ failed.forEach(({ title, problems }, index) =>
 
 if (failed.length === 0) {
   console.log('\nSAFE TO SHIP')
-  if (version && version === versionThatIsChecked()) writeFileSync(markFile, version)
+  const decisions = decisionsForOwner(root, base)
+  if (decisions.length > 0) console.log('The owner decides this by merging the pull request:')
+  for (const { what, files } of decisions) console.log(`- ${what}: ${files.join(', ')}`)
+  if (version && version === savedVersion(root, base)) writeFileSync(markFile, version)
 } else {
   console.log(`\nNOT SAFE TO SHIP: ${failed.length} of ${results.length} checks failed`)
   process.exitCode = 1
 }
+const proof = linkToProof(root)
+if (proof) console.log(`Watch what the changed features do: ${proof}`)
 console.log('No check can tell whether this is what you wanted. Try it: make dev')

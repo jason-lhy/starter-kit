@@ -9,13 +9,25 @@ async function openNotes(app: App, options?: BrowserContextOptions): Promise<Pag
   return page
 }
 
+async function writeNote(page: Page, title: string): Promise<void> {
+  await page.getByRole('button', { name: 'New note' }).click()
+  await page.getByLabel('Title').fill(title)
+  await page.getByRole('button', { name: 'Create note' }).click()
+  await expect(page.getByRole('link', { name: title })).toBeVisible()
+}
+
+async function readNote(page: Page, title: string): Promise<void> {
+  await page.getByRole('link', { name: title }).click()
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
+}
+
 async function editNote(page: Page, title: string): Promise<void> {
   await page.goto(NOTES)
-  await page.getByRole('link', { name: title }).click()
+  await readNote(page, title)
   await page.getByRole('button', { name: 'Edit' }).click()
 }
 
-test('notes are written, changed and deleted', async ({ app }) => {
+test('Somebody writes a note, changes it and deletes it', async ({ app }) => {
   const page = await openNotes(app)
   await expect(page.getByText('No notes yet')).toBeVisible()
 
@@ -37,12 +49,9 @@ test('notes are written, changed and deleted', async ({ app }) => {
   await expect(page.getByText('No notes yet')).toBeVisible()
 })
 
-test('the second of two people sees what the first one changed before replacing it', async ({ app }) => {
+test('The second of two people sees what the first one changed before replacing it', async ({ app }) => {
   const owner = await openNotes(app)
-  await owner.getByRole('button', { name: 'New note' }).click()
-  await owner.getByLabel('Title').fill('Price list')
-  await owner.getByRole('button', { name: 'Create note' }).click()
-  await expect(owner.getByRole('link', { name: 'Price list' })).toBeVisible()
+  await writeNote(owner, 'Price list')
   const ana = await app.join(owner, 'ana@example.com')
   await editNote(owner, 'Price list')
   await editNote(ana, 'Price list')
@@ -60,6 +69,19 @@ test('the second of two people sees what the first one changed before replacing 
   await owner.getByRole('button', { name: 'Save note' }).click()
   await expect(owner.getByRole('button', { name: 'Edit' })).toBeVisible()
   await expect(owner.getByText('Tea 2 euro')).toBeVisible()
+})
+
+test('Somebody who is removed from a private space cannot open its notes any more', async ({ app }) => {
+  const { owner, viewer } = await app.openPrivateSpaceWithViewer('ana@example.com')
+  await owner.getByRole('link', { name: 'Notes' }).click()
+  await writeNote(owner, 'Raises in May')
+  await viewer.goto(owner.url())
+  await readNote(viewer, 'Raises in May')
+
+  await app.removeMember(owner, 'ana@example.com')
+  await viewer.reload()
+  await expect(viewer.getByText('This page does not exist, or you cannot see it')).toBeVisible()
+  await expect(viewer.getByText('Raises in May')).toBeHidden()
 })
 
 test('a list that cannot be loaded says so and offers another try', async ({ app }) => {

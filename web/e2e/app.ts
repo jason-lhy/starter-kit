@@ -10,9 +10,9 @@ import {
   test as base,
   expect,
   type Browser,
-  type BrowserContext,
   type BrowserContextOptions,
   type Page,
+  type TestInfo,
 } from '@playwright/test'
 
 const PROGRAM = new URL('../../bin/app', import.meta.url).pathname
@@ -24,8 +24,24 @@ export const LOOKS = [
 ]
 const SMALLEST_TOUCH = 44
 const WIDEST_PHONE = 768
+const RECORDING = {
+  size: { width: 1280, height: 800 },
+  showActions: {
+    duration: 600,
+    style: { title: 'display: none', highlight: 'outline: 3px solid #f59e0b; outline-offset: 3px; border-radius: 6px' },
+  },
+}
 
 const run = promisify(execFile)
+
+export interface ProofOptions {
+  isRecorded: boolean
+}
+
+interface Visitor {
+  name: string
+  page: Page
+}
 
 async function addressOf(server: ChildProcess): Promise<string> {
   if (!server.stderr) throw new Error('The server has no log.')
@@ -40,17 +56,20 @@ export class App {
   readonly address: string
   private readonly browser: Browser
   private readonly problems: string[] = []
-  private readonly contexts: BrowserContext[] = []
+  private readonly visitors: Visitor[] = []
+  private readonly proof: TestInfo | null
 
-  constructor(address: string, browser: Browser) {
+  constructor(address: string, browser: Browser, proof: TestInfo | null) {
     this.address = address
     this.browser = browser
+    this.proof = proof
   }
 
-  async openPage(options: BrowserContextOptions = {}): Promise<Page> {
-    const context = await this.browser.newContext({ baseURL: this.address, ...options })
-    this.contexts.push(context)
+  async openPage(options: BrowserContextOptions = {}, name = 'Somebody'): Promise<Page> {
+    const recordVideo = this.proof ? { dir: this.proof.outputPath('videos'), ...RECORDING } : undefined
+    const context = await this.browser.newContext({ baseURL: this.address, recordVideo, ...options })
     const page = await context.newPage()
+    this.visitors.push({ name, page })
     page.on('pageerror', (error) => this.problems.push(error.message))
     page.on('response', (response) => {
       if (response.status() >= 500) this.problems.push(`${response.status()} ${response.url()}`)
@@ -63,12 +82,22 @@ export class App {
   }
 
   async close(): Promise<void> {
-    await Promise.all(this.contexts.map((context) => context.close()))
+    for (const visitor of this.visitors) await this.leave(visitor)
     expect(this.problems).toEqual([])
   }
 
+  private async leave({ name, page }: Visitor): Promise<void> {
+    if (!this.proof) return page.context().close()
+    const picture = this.proof.outputPath(`${name}.png`)
+    await page.screenshot({ path: picture })
+    await page.context().close()
+    this.proof.attachments.push({ name, path: picture, contentType: 'image/png' })
+    const video = await page.video()?.path()
+    if (video) this.proof.attachments.push({ name, path: video, contentType: 'video/webm' })
+  }
+
   async signIn(email: string, options: BrowserContextOptions = {}): Promise<Page> {
-    const page = await this.openPage(options)
+    const page = await this.openPage(options, nameOf(email))
     await page.goto('/')
     await page.getByRole('button', { name: 'Sign in' }).click()
     await page.getByLabel('Email').fill(email)
@@ -85,6 +114,36 @@ export class App {
     await owner.getByRole('button', { name: 'Invite', exact: true }).click()
     await expect(owner.getByRole('list', { name: 'Invitations' })).toContainText(email)
     return this.signIn(email)
+  }
+
+  async createPrivateSpace(owner: Page, name: string): Promise<void> {
+    await owner.getByRole('button', { name: 'New space' }).click()
+    await owner.getByLabel('Name').fill(name)
+    await owner.getByRole('button', { name: 'Create space' }).click()
+    await expect(owner.getByRole('heading', { name })).toBeVisible()
+  }
+
+  async addViewer(owner: Page, email: string): Promise<void> {
+    await owner.getByRole('link', { name: 'Settings' }).click()
+    await owner.getByRole('button', { name: 'Add member' }).click()
+    await owner.getByLabel('Role').selectOption({ label: 'Viewer: only reads' })
+    await owner.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(owner.getByRole('list', { name: 'Members' })).toContainText(email)
+  }
+
+  async openPrivateSpaceWithViewer(email: string): Promise<{ owner: Page; viewer: Page }> {
+    const owner = await this.signIn(OWNER)
+    const viewer = await this.join(owner, email)
+    await this.createPrivateSpace(owner, 'Salaries')
+    await this.addViewer(owner, email)
+    return { owner, viewer }
+  }
+
+  async removeMember(owner: Page, email: string): Promise<void> {
+    await owner.getByRole('link', { name: 'Settings' }).click()
+    await owner.getByRole('button', { name: `Change ${nameOf(email)}` }).click()
+    await owner.getByRole('menuitem', { name: 'Remove from this space' }).click()
+    await expect(owner.getByRole('list', { name: 'Members' })).not.toContainText(email)
   }
 }
 
@@ -117,14 +176,15 @@ export async function expectUsable(page: Page): Promise<void> {
   if ((page.viewportSize()?.width ?? 0) < WIDEST_PHONE) await expectTouchable(page)
 }
 
-export const test = base.extend<{ app: App }>({
-  app: async ({ browser }, use) => {
+export const test = base.extend<{ app: App } & ProofOptions>({
+  isRecorded: [false, { option: true }],
+  app: async ({ browser, isRecorded }, use, testInfo) => {
     const dataDir = await mkdtemp(join(tmpdir(), 'app-e2e-'))
     const env = { ...process.env, APP_DATA_DIR: dataDir, APP_ADDRESS: '127.0.0.1:0', APP_LOCAL_SIGN_IN: 'true' }
     await run(PROGRAM, ['invite-admin', OWNER], { env })
     const server = spawn(PROGRAM, ['serve'], { env, stdio: ['ignore', 'ignore', 'pipe'] })
     try {
-      const app = new App(await addressOf(server), browser)
+      const app = new App(await addressOf(server), browser, isRecorded ? testInfo : null)
       await use(app)
       await app.close()
     } finally {

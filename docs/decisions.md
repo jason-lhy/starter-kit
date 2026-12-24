@@ -16,6 +16,9 @@
 - **The health check waits 2 seconds for the database, and Docker 3 for the health check.** So the reason is in the answer and not "timeout".
 - **White text on solid buttons, in light and dark.** The brand colour must be dark enough for it, and the build refuses one that is not.
 - **The pictures of the look are compared strictly.** With the usual tolerance of the tool, a new brand colour passed without being noticed.
+- **The owner says yes with the Merge button.** The first version asked in a terminal. Somebody who does not write code will not do that. The checks still decide what may be sent, and only the owner decides what gets into `main`.
+- **The computer makes the proof, not the agent.** An agent can write "tested" without testing. A promise, the test with its name and a recording cannot drift apart unnoticed.
+- **Recordings are not committed.** They are large, and `make proof` makes them again. A pull request has them attached, where GitHub or GitLab keeps them.
 - **Own icons.** They are simple shapes in `web/src/ds/Icon.tsx`, so there is no package for them.
 - **pstack is not pinned to a version.** A pinned marketplace cannot be added on a computer that has it already.
 - **No CI, by the owner's choice.** `make ship` and the hook before a push are the only gate.

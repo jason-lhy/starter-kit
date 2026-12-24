@@ -24,4 +24,6 @@ Pictures, formatting, search, older versions of a note.
 
 ## How we will know it works
 
-Two people change the same note, and nobody loses a text without having seen it. Somebody who is removed from a private space cannot open its notes any more.
+- Somebody writes a note, changes it and deletes it.
+- The second of two people sees what the first one changed before replacing it.
+- Somebody who is removed from a private space cannot open its notes any more.

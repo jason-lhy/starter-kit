@@ -13,5 +13,6 @@ writeFileSync(join(root, nextMigration(root, 'remove_notes')), '-- +goose Up\nDR
 disconnectExample(root)
 rmSync(resolve(root, 'web/src/features/notes'), { recursive: true })
 rmSync(resolve(root, 'docs/plans/notes.md'), { force: true })
+rmSync(resolve(root, '.claude/skills/verify/features/notes.md'), { force: true })
 spawnSync('make', ['format'], { cwd: root, stdio: 'ignore' })
 console.log('Notes is out of the app. make new-feature still copies it, from scripts/feature-template.')

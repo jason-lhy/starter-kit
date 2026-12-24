@@ -21,4 +21,4 @@ browser  ->  internal/adapter/http  ->  internal/application  ->  internal/domai
 
 **A feature** is one thing people work with: one file each in `domain`, `application`, `sqlite` and `http`, one folder in `web/src/features`, one browser test. `scripts/wiring.mjs` lists the lines that connect it to the app. A feature that lives in a space exports one `SpaceFeature` and becomes a tab.
 
-**Checks**: `rules/steps.mjs` lists what `make ship` runs. `rules/go` has the rules for Go, `rules/web.mjs` for the web app, `rules/files.mjs` for files, `rules/owner.mjs` for what waits for the owner.
+**Checks**: `rules/steps.mjs` lists what `make ship` runs. `rules/go` has the rules for Go, `rules/web.mjs` for the web app, `rules/files.mjs` for files, `rules/owner.mjs` for what waits for the owner, `rules/plans.mjs` for the promises of the plans. `rules/record-proof.mjs` does the promises of every changed feature again, slowly, and records them into `proof/`.
